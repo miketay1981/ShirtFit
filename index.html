@@ -128,13 +128,7 @@ button{font:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:1
 <label><input type="radio" name="p" id="p-r" value="regular" checked><span>Regular</span></label>
 <label><input type="radio" name="p" id="p-x" value="relaxed"><span>Relaxed</span></label>
 </fieldset>
-<label for="adj" style="max-width:340px">Fine-tune from experience<select id="adj">
-<option value="-2">Brands run big on me: a full size snugger</option>
-<option value="-1">A little snugger</option>
-<option value="0" selected>As calculated</option>
-<option value="1">A little roomier</option>
-<option value="2">Shirts run small on me: a full size roomier</option>
-</select></label>
+
 <fieldset class="ref"><legend>Calibrate with a shirt that fits you well (optional)</legend>
 <div class="row2"><label for="refl">Brand and fit<select id="refl"><option value="">None</option></select></label>
 <label for="refs">Size<select id="refs"><option value="">—</option></select></label></div>
@@ -172,7 +166,7 @@ button{font:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:1
 <div class="wrap">
 <h2>How the match is scored</h2>
 <div class="cols" style="margin-top:20px">
-<div><h3>Ease</h3><p>Ease is the shirt minus your body. Default chest ease is 2.5 in for slim, 4.5 in for regular and 7 in for relaxed (half an inch more for casual untucked). Default waist ease is 3, 5.5 and 8.5 in. Being off by a little costs little, and the cost grows faster the further off a shirt is: 1 in off loses k points, 2 in loses 3k and 3 in loses 6k. Too tight costs about half as much again as too loose (chest k is 24 tight and 16 loose; waist 16 and 11; neck 80 tight and 40 loose). Sleeves are treated differently: too long costs little (k is 8), but a sleeve that is short loses up to 20 points by half an inch short, and at half an inch or more short the whole score is cut by a quarter or more, because a short sleeve makes a shirt close to unwearable. Where a shirt comes in several sleeve lengths, the shortest that is not too short is used. Calibrating with a shirt that fits you replaces these defaults with that shirt's ease over your body. The fine-tune setting moves both targets by 1 in (half a collar size) or 2 in (a full collar size).</p></div>
+<div><h3>Ease</h3><p>Ease is the shirt minus your body. Default chest ease is 2.5 in for slim, 4.5 in for regular and 7 in for relaxed (half an inch more for casual untucked). Default waist ease is 3, 5.5 and 8.5 in. Being off by a little costs little, and the cost grows faster the further off a shirt is: 1 in off loses k points, 2 in loses 3k and 3 in loses 6k. Too tight costs about half as much again as too loose (chest k is 24 tight and 16 loose; waist 16 and 11; neck 80 tight and 40 loose). Sleeves are treated differently: too long costs little (k is 8), but a sleeve that is short loses up to 20 points by half an inch short, and at half an inch or more short the whole score is cut by a quarter or more, because a short sleeve makes a shirt close to unwearable. Where a shirt comes in several sleeve lengths, the shortest that is not too short is used. Calibrating with a shirt that fits you replaces these defaults with that shirt's ease over your body.</p></div>
 <div><h3>Length from height</h3><p>A dress shirt needs a back length of at least 40% of height to stay tucked; shorter loses points, and extra length barely matters. Casual untucked shirts aim for 41.5% of height, and too long and too short both count. Ideal sleeve (centre back to cuff) is 49% of height. A 5′10″ person gets about 28 in minimum for dress, 29.1 in for casual untucked and 34.3 in for sleeve.</p></div>
 <div><h3>Overall score</h3><p>Dress shirts: chest 38%, waist 32%, sleeve 25%, length 5%. Casual untucked shirts: chest 28%, waist 22%, sleeve 20%, length 30%. With a neck size entered, a collar labelled 15 is taken to fit a 15 in neck (the room is already built in), and neck takes 20% and the rest scale down. Dress shirts sold in several sleeve lengths use the closest one. Every size of every fit is ranked separately.</p></div>
 </div>
@@ -277,7 +271,7 @@ function part(dev,kt,kl){const a=Math.abs(dev);return Math.max(0,100-(dev<0?kt:k
 function evaluate(line,body){
   const casual=line.t==='casual';
   // Ease target: from the reference shirt if one is chosen, else from the fit preference.
-  const R=body.ref,[ce,we]=(R?[R.c-body.c,R.w-body.w]:EASE[body.p]).map(e=>e+body.a);
+  const R=body.ref,[ce,we]=(R?[R.c-body.c,R.w-body.w]:EASE[body.p]);
   const bump=casual&&(!R||R.t!=='casual')?.5:0;
   const ic=body.c+ce+bump,iw=body.w+we+bump;
   const il=body.h*(casual?.415:.40),is=body.h*.49;
@@ -325,7 +319,7 @@ function refShirt(){
 const ids=['chest','waist','height','neck'];
 function body(){
   const k=unit==='cm'?1/2.54:1,v=i=>parseFloat($(i).value)*k;
-  return{c:v('chest'),w:v('waist'),h:v('height'),n:$('neck').value?v('neck'):null,t:radio('t'),p:radio('p'),a:+$('adj').value,ref:refShirt()};
+  return{c:v('chest'),w:v('waist'),h:v('height'),n:$('neck').value?v('neck'):null,t:radio('t'),p:radio('p'),ref:refShirt()};
 }
 function setUnit(nu){
   if(nu===unit)return;
@@ -404,7 +398,7 @@ function run(){
   const I=top.ideal;
   $('ideal').innerHTML=[['Ideal chest',I.c],['Ideal waist',I.w],['Ideal length',I.l],['Ideal sleeve',I.s]].map(([k,v])=>`<div>${k}<b>${show(v)}${U()}</b></div>`).join('');
   const R=b.ref;$('refmsg').textContent=R?`Using your ${R.l.b} ${R.l.f} ${R.z.s} as the target: ${signed(R.c-b.c)} over your chest, ${signed(R.w-b.w)} over your waist. The slim/regular/relaxed choice is ignored while this is set.${R.c-b.c<1?' Check: this shirt is barely bigger than (or smaller than) your chest measurement, which is unusual. Re-measure with the tape level under the arms and snug, not tight; or the brand chart may differ from the real shirt.':''}`:'Pick a shirt you already own and like the fit of. Its room over your chest and waist becomes your target for every brand.';
-  try{localStorage.setItem('sff',JSON.stringify({u:unit,v:ids.map(i=>$(i).value),t:b.t,p:b.p,a:$('adj').value,rl:$('refl').value,rs:$('refs').value}))}catch(e){}
+  try{localStorage.setItem('sff',JSON.stringify({u:unit,v:ids.map(i=>$(i).value),t:b.t,p:b.p,rl:$('refl').value,rs:$('refs').value}))}catch(e){}
 }
 function db(){
   const fb=$('dbb').value,ft=$('dbt').value;
@@ -416,7 +410,7 @@ $('links').innerHTML='<p style="margin:0 0 8px">Brand size guides:</p><p style="
 
 fillRef();
 // restore saved inputs
-try{const s=JSON.parse(localStorage.getItem('sff')||'null');if(s){if(s.u==='cm'){$('u-cm').checked=true;unit='cm'}s.v.forEach((v,i)=>$(ids[i]).value=v);if(s.a!=null)$('adj').value=s.a;if(s.rl){fillRef();$('refl').value=s.rl;fillSizes();if(s.rs)$('refs').value=s.rs}document.querySelector(`input[name=t][value=${s.t}]`).checked=true;document.querySelector(`input[name=p][value=${s.p}]`).checked=true}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('sff')||'null');if(s){if(s.u==='cm'){$('u-cm').checked=true;unit='cm'}s.v.forEach((v,i)=>$(ids[i]).value=v);if(s.rl){fillRef();$('refl').value=s.rl;fillSizes();if(s.rs)$('refs').value=s.rs}document.querySelector(`input[name=t][value=${s.t}]`).checked=true;document.querySelector(`input[name=p][value=${s.p}]`).checked=true}}catch(e){}
 
 $('f').addEventListener('submit',e=>e.preventDefault());
 $('f').addEventListener('input',e=>{if(e.target.name==='u')setUnit(e.target.value);if(e.target.id==='refl')fillSizes();run();db()});
