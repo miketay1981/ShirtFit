@@ -368,8 +368,8 @@ function shirt(r){
   $('shirt').innerHTML=`
 <defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#eef4fc"/><stop offset="1" stop-color="#c9d8ef"/></linearGradient></defs>
 <ellipse cx="210" cy="388" rx="120" ry="8" fill="#0d1d3b" opacity=".5"/>
-<path d="M150 40 L120 50 L62 78 L24 210 L60 222 L92 128 L100 372 Q210 386 320 372 L328 128 L360 222 L396 210 L358 78 L300 50 L270 40 Q210 64 150 40Z" fill="url(#sg)" stroke="#9fb4d6" stroke-width="2"/>
-<path d="M24 210 L60 222 L62 206 L28 196Z" fill="#b8cbe8"/><path d="M396 210 L360 222 L358 206 L392 196Z" fill="#b8cbe8"/>
+<path d="M150 40 L120 50 L62 78 L22 340 L58 348 L90 140 L100 372 Q210 386 320 372 L330 140 L362 348 L398 340 L358 78 L300 50 L270 40 Q210 64 150 40Z" fill="url(#sg)" stroke="#9fb4d6" stroke-width="2"/>
+<path d="M22 340 L58 348 L61 322 L26 314Z" fill="#b8cbe8"/><path d="M398 340 L362 348 L359 322 L394 314Z" fill="#b8cbe8"/>
 <path d="M150 40 L176 74 L210 60 L244 74 L270 40 Q210 64 150 40Z" fill="#fff" stroke="#9fb4d6" stroke-width="2"/>
 <line x1="210" y1="66" x2="210" y2="376" stroke="#9fb4d6" stroke-width="1.5"/>
 ${[110,160,210,260,310].map(y=>`<circle cx="210" cy="${y}" r="3.5" fill="#9fb4d6"/>`).join('')}
@@ -377,7 +377,7 @@ ${[110,160,210,260,310].map(y=>`<circle cx="210" cy="${y}" r="3.5" fill="#9fb4d6
 <line x1="96" y1="150" x2="324" y2="150" stroke="${c('c')}"/>
 <line x1="98" y1="262" x2="322" y2="262" stroke="${c('w')}"/>
 <line x1="292" y1="54" x2="292" y2="372" stroke="${c('l')}"/>
-<line x1="70" y1="78" x2="36" y2="200" stroke="${c('s')}"/>
+<line x1="70" y1="80" x2="36" y2="338" stroke="${c('s')}"/>
 </g>
 <g font-family="Inter,system-ui,sans-serif">
 <rect x="132" y="112" width="156" height="40" rx="8" fill="#26457d" opacity=".92"/>${lab(210,127,'Chest '+show(z.c)+U(),dv('c'),'c')}
