@@ -173,7 +173,7 @@ button{font:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:1
 <h2>How the match is scored</h2>
 <div class="cols" style="margin-top:20px">
 <div><h3>Ease</h3><p>Ease is the shirt minus your body. Default chest ease is 2.5 in for slim, 4.5 in for regular and 7 in for relaxed (half an inch more for casual untucked). Default waist ease is 3, 5.5 and 8.5 in. Within an inch of ideal, tight and loose count the same; beyond an inch too tight, the penalty roughly doubles. Calibrating with a shirt that fits you replaces these defaults with that shirt's ease over your body. The fine-tune setting moves both targets by 1 in (half a collar size) or 2 in (a full collar size).</p></div>
-<div><h3>Length from height</h3><p>Ideal back length is 45.5% of height for tucked dress shirts and 41.5% for casual untucked shirts. A dress shirt only loses points if it is too short to stay tucked; extra length barely matters. Casual untucked shirts are worn out, so too long and too short both count. Ideal sleeve (centre back to cuff) is 49% of height. A 5′10″ person gets about 31.9 in, 29.1 in and 34.3 in.</p></div>
+<div><h3>Length from height</h3><p>A dress shirt needs a back length of at least 40% of height to stay tucked; shorter loses points, and extra length barely matters. Casual untucked shirts aim for 41.5% of height, and too long and too short both count. Ideal sleeve (centre back to cuff) is 49% of height. A 5′10″ person gets about 28 in minimum for dress, 29.1 in for casual untucked and 34.3 in for sleeve.</p></div>
 <div><h3>Overall score</h3><p>Dress shirts: chest 38%, waist 32%, sleeve 25%, length 5%. Casual untucked shirts: chest 28%, waist 22%, sleeve 20%, length 30%. With a neck size entered, neck takes 20% and the rest scale down. Dress shirts sold in several sleeve lengths use the closest one. Every size of every fit is ranked separately.</p></div>
 </div>
 <p class="note">Fits marked <b>Brand chart</b> use the garment measurements the brand publishes (source linked in each chart). Fits marked <b>Estimate</b> are approximations we have not yet checked against a published chart; tick “Brand charts only” to hide them. Brands revise their cuts, so check the current chart on the brand's site before you buy. Shop links open each brand's own site search for that fit; most sites don't accept a size in the address, so pick the suggested size there, or use the size search link, which runs a web search limited to that brand's site.</p>
@@ -278,14 +278,14 @@ function evaluate(line,body){
   const R=body.ref,[ce,we]=(R?[R.c-body.c,R.w-body.w]:EASE[body.p]).map(e=>e+body.a);
   const bump=casual&&(!R||R.t!=='casual')?.5:0;
   const ic=body.c+ce+bump,iw=body.w+we+bump;
-  const il=body.h*(casual?.415:.455),is=body.h*.49;
+  const il=body.h*(casual?.415:.40),is=body.h*.49;
   let best=null;const all=[];
   for(const z of line.sizes){
     const sl=z.sl.reduce((a,b)=>Math.abs(b-is)<Math.abs(a-is)?b:a);
     const d={c:z.c-ic,w:z.w-iw,l:z.l-il,s:sl-is};
-    // Dress: length only hurts when too short to stay tucked (half an inch of grace); extra length is barely penalised.
+    // Dress: il is the shortest length that stays tucked; only shorter loses points, and extra length barely matters.
     // Casual: worn untucked, so too long and too short both count.
-    const sl_=casual?part(d.l,16,14):(d.l<-.5?part(d.l+.5,30,0):Math.max(0,100-3*Math.max(0,d.l-3)));
+    const sl_=casual?part(d.l,16,14):(d.l<0?part(d.l,20,0):Math.max(0,100-2*Math.max(0,d.l-4)));
     const sc={c:pt(d.c,20,20,38),w:pt(d.w,13,13,22),l:sl_,s:part(d.s,18,14)};
     const W=casual?{c:.28,w:.22,l:.3,s:.2}:{c:.38,w:.32,l:.05,s:.25};
     let tot;
@@ -334,7 +334,7 @@ function setUnit(nu){
 const col=dev=>Math.abs(dev)<.75?'var(--good)':dev<0?'var(--acc)':'var(--warn)';
 function gauge(lbl,dev,range,tuck){
   const pos=Math.max(3,Math.min(97,50+dev/range*50));
-  if(tuck&&dev>=-.5)return `<span>${lbl}</span><span class="t"><span class="m" style="left:${pos}%;background:var(--good)"></span></span><span class="n">Long enough to stay tucked${dev>.25?' ('+signed(dev)+' over ideal)':''}</span>`;
+  if(tuck&&dev>=-.5)return `<span>${lbl}</span><span class="t"><span class="m" style="left:${pos}%;background:var(--good)"></span></span><span class="n">Long enough to stay tucked${dev>.25?' ('+signed(dev)+' over the minimum)':''}</span>`;
   return `<span>${lbl}</span><span class="t"><span class="m" style="left:${pos}%;background:${col(dev)}"></span></span><span class="n">${Math.abs(dev)<.25?'Right on ideal':signed(dev)+(dev<0?(/Chest|Waist/.test(lbl)?' tighter':' shorter'):(/Chest|Waist/.test(lbl)?' looser':' longer'))+' than ideal'}</span>`;
 }
 function sizeText(r){
@@ -350,7 +350,7 @@ function shop(r){
 }
 function chart(r){
   const l=r.line,dress=l.t==='dress';
-  return `<details class="ch"><summary>${esc(l.b)} ${esc(l.f)} size chart</summary><div class="scroll"><table><thead><tr><th>${dress?'Collar':'Size'}</th><th class="num">Chest</th><th class="num">Waist</th><th class="num">Length</th><th class="num">Sleeve</th><th class="num">Match</th></tr></thead><tbody>${l.sizes.map(z=>`<tr${z===r.z?' class="on"':''}><td>${esc(z.s)}${z===r.z?' ✓':''}</td><td class="num">${show(z.c)}</td><td class="num">${show(z.w)}</td><td class="num">${show(z.l)}</td><td class="num">${z.sl.length>1?show(z.sl[0])+'–'+show(z.sl[z.sl.length-1]):show(z.sl[0])}</td><td class="num">${Math.round(r.all.find(x=>x.z===z).tot)}%</td></tr>`).join('')}</tbody></table></div><p>Garment measurements in ${unit==='cm'?'centimetres':'inches'}. ✓ marks this size, and Match scores every size for you; the ideal for you is chest ${show(r.ideal.c)}, waist ${show(r.ideal.w)}, length ${show(r.ideal.l)}, sleeve ${show(r.ideal.s)}.${dress?' Sleeve shows the lengths offered.':''} ${l.src==='brand'?`Source: <a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.b)} size chart</a>${l.est.length?' (length estimated: not published)':''}.`:'Estimated: no published chart checked yet.'} ${esc(l.note||'')}</p></details>`;
+  return `<details class="ch"><summary>${esc(l.b)} ${esc(l.f)} size chart</summary><div class="scroll"><table><thead><tr><th>${dress?'Collar':'Size'}</th><th class="num">Chest</th><th class="num">Waist</th><th class="num">Length</th><th class="num">Sleeve</th><th class="num">Match</th></tr></thead><tbody>${l.sizes.map(z=>`<tr${z===r.z?' class="on"':''}><td>${esc(z.s)}${z===r.z?' ✓':''}</td><td class="num">${show(z.c)}</td><td class="num">${show(z.w)}</td><td class="num">${show(z.l)}</td><td class="num">${z.sl.length>1?show(z.sl[0])+'–'+show(z.sl[z.sl.length-1]):show(z.sl[0])}</td><td class="num">${Math.round(r.all.find(x=>x.z===z).tot)}%</td></tr>`).join('')}</tbody></table></div><p>Garment measurements in ${unit==='cm'?'centimetres':'inches'}. ✓ marks this size, and Match scores every size for you; the ideal for you is chest ${show(r.ideal.c)}, waist ${show(r.ideal.w)}, ${dress?'shortest length that stays tucked':'length'} ${show(r.ideal.l)}, sleeve ${show(r.ideal.s)}.${dress?' Sleeve shows the lengths offered.':''} ${l.src==='brand'?`Source: <a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.b)} size chart</a>${l.est.length?' (length estimated: not published)':''}.`:'Estimated: no published chart checked yet.'} ${esc(l.note||'')}</p></details>`;
 }
 function badge(l){return l.src==='brand'?`<span class="src v">Brand chart</span>`:`<span class="src e">Estimate</span>`}
 function card(r,i){
