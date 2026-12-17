@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shirt fit finder</title>
+<meta name="claude:search" content="A shirt size and fit finder: enter chest, waist and height, choose dress or casual and slim, regular or relaxed, and it ranks shirt brands and fits by how close their garment measurements come to your ideal. Shows a shirt diagram and fit gauges for chest, waist, body length and sleeve, a size chart for each brand fit, links to search each brand's site for the matching fit and size, plus a searchable table of brand size charts. Like a menswear size calculator or fit predictor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1626);--ink:light-dark(#141a24,#e8edf5);--mute:light-dark(#5b6575,#9aa6b8);
+--line:light-dark(#e1e6ee,#24324a);--card:light-dark(#f5f8fc,#14203a);
+--ox:#26457d;--oxd:light-dark(#26457d,#1a2f57);--shirt:#dde8f7;--acc:#f0644a;--good:#2f9e6e;--warn:#e0a526}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:22px}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+nav{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--oxd);color:#fff;padding:14px max(5vw,16px)}
+nav b{font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:22px}
+nav div{display:flex;gap:18px;flex-wrap:wrap}nav a{color:#fff;text-decoration:none;opacity:.85}nav a:hover{opacity:1;text-decoration:underline}
+.hero{background:var(--oxd);color:#fff;padding-top:12px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:start}
+@media(max-width:860px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.lede{color:#d4def0;max-width:56ch;margin:12px 0 24px}
+form{display:grid;gap:18px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+label{display:grid;gap:4px;font-size:14px;color:#d4def0}
+input,select{font:inherit;font-size:16px;min-height:46px;padding:8px 12px;border-radius:10px;border:1px solid #4a6aa3;background:#1b3463;color:#fff;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,.seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0;margin:0}
+.seg legend{font-size:14px;color:#d4def0;margin-bottom:6px;padding:0}
+.seg label{display:block;color:#fff}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #4a6aa3;cursor:pointer;font-size:15px}
+.seg input:checked+span{background:#fff;color:var(--ox);border-color:#fff;font-weight:600}
+.hint{font-size:13px;color:#a9bbdb}
+.feature{background:#1b3463;border-radius:18px;padding:clamp(16px,2.5vw,28px)}
+.feature .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.feature .score{font-family:"DM Serif Display",Georgia,serif;font-size:clamp(44px,6vw,64px);line-height:1;color:#fff}
+.feature small{color:#a9bbdb;font-size:14px}
+#shirt{width:100%;height:auto;display:block;margin-top:8px}
+.ideal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.ideal div{background:#26457d;border-radius:10px;padding:8px 10px;font-size:13px;color:#c9d6ee}
+.ideal b{display:block;font-size:18px;color:#fff;font-weight:600}
+@media(max-width:480px){.ideal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-bottom:20px}
+.bar p{margin:6px 0 0;color:var(--mute);max-width:70ch}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+.tools select,.tools input{background:var(--card);color:var(--ink);border-color:var(--line);width:auto}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.card{align-content:start;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:12px}
+.card .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.card .rank{font-size:13px;color:var(--mute)}
+.card .pct{font-family:"DM Serif Display",Georgia,serif;font-size:36px;line-height:1}
+.card .size{font-size:14px;color:var(--mute)}.card .size b{color:var(--ink)}
+.g{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:4px 10px;align-items:center;font-size:13px}
+.g .t{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 45%,transparent),color-mix(in srgb,var(--good) 30%,transparent) 42%,color-mix(in srgb,var(--good) 30%,transparent) 58%,color-mix(in srgb,var(--warn) 45%,transparent))}
+.g .t::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.5}
+.g .m{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid var(--bg);box-shadow:0 0 0 1px var(--ink)}
+.g .n{grid-column:2;color:var(--mute);margin-top:-2px;margin-bottom:4px}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-left:calc(4.6em + 10px)}
+.shop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.shop a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;background:var(--oxd);color:#fff!important;text-decoration:none;font-weight:600}
+.shop a.w{background:transparent;color:var(--ox)!important;border:1px solid var(--line);font-weight:500}
+:root[data-theme=dark] .shop a.w{color:#9fbcf0!important}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .shop a.w{color:#9fbcf0!important}}
+.ch summary::before{content:'▸';margin-right:8px}.ch[open] summary::before{content:'▾'}.ch summary::-webkit-details-marker{display:none}
+.ch summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--ox)}
+:root[data-theme=dark] .ch summary{color:#9fbcf0}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ch summary{color:#9fbcf0}}
+.ch summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ch table{font-size:13px}.ch th,.ch td{padding:6px 8px}.ch tr.on td{background:color-mix(in srgb,var(--good) 18%,transparent);font-weight:600}
+.ch p{font-size:13px;color:var(--mute);margin:8px 0 0}
+.feature .shop{margin-top:12px}.feature .shop a{background:#fff;color:var(--ox)!important}.feature .shop a.w{background:transparent;color:#fff!important;border-color:#4a6aa3}
+a{color:var(--ox)}:root[data-theme=dark] a{color:#9fbcf0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) a{color:#9fbcf0}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.how{background:var(--card)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px}
+.cols p{margin:8px 0 0;color:var(--mute)}
+.note{border-left:4px solid var(--acc);padding:10px 14px;background:var(--bg);border-radius:6px;margin-top:24px;font-size:15px}
+footer{background:var(--oxd);color:#c9d6ee;font-size:14px}
+footer a{color:#fff!important}
+button{font:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav><b>Shirt fit finder</b><div><a href="#results">Matches</a><a href="#database">Brand database</a><a href="#method">How it works</a></div></nav>
+
+<header class="hero band">
+<div class="wrap hgrid">
+<div>
+<h1>Find the shirt brands cut for your body</h1>
+<p class="lede">Enter three measurements. We compare them with each brand's published garment measurements and rank every fit by how close it comes to your ideal ease, length and sleeve.</p>
+<form id="f" autocomplete="off">
+<fieldset class="seg"><legend>Units</legend>
+<label><input type="radio" name="u" id="u-in" value="in" checked><span>Inches</span></label>
+<label><input type="radio" name="u" id="u-cm" value="cm"><span>Centimetres</span></label>
+</fieldset>
+<div class="row">
+<label for="chest">Chest (body)<input id="chest" type="number" inputmode="decimal" step="0.25" value="40"></label>
+<label for="waist">Waist (body)<input id="waist" type="number" inputmode="decimal" step="0.25" value="35"></label>
+<label for="height">Height<input id="height" type="number" inputmode="decimal" step="0.5" value="70"></label>
+</div>
+<label for="neck" style="max-width:220px">Neck (optional, dress shirts)<input id="neck" type="number" inputmode="decimal" step="0.25" placeholder="e.g. 15.5"></label>
+<fieldset class="seg"><legend>Shirt type</legend>
+<label><input type="radio" name="t" id="t-d" value="dress" checked><span>Dress</span></label>
+<label><input type="radio" name="t" id="t-c" value="casual"><span>Casual</span></label>
+</fieldset>
+<fieldset class="seg"><legend>How you like it to fit</legend>
+<label><input type="radio" name="p" id="p-s" value="slim"><span>Slim</span></label>
+<label><input type="radio" name="p" id="p-r" value="regular" checked><span>Regular</span></label>
+<label><input type="radio" name="p" id="p-x" value="relaxed"><span>Relaxed</span></label>
+</fieldset>
+<label for="adj" style="max-width:340px">Fine-tune from experience<select id="adj">
+<option value="-2">Brands run big on me: a full size snugger</option>
+<option value="-1">A little snugger</option>
+<option value="0" selected>As calculated</option>
+<option value="1">A little roomier</option>
+<option value="2">Shirts run small on me: a full size roomier</option>
+</select></label>
+<p class="hint">Measure chest under the arms at the fullest point and waist at the navel, tape snug but not tight. Example values shown.</p>
+</form>
+</div>
+<div class="feature" aria-live="polite">
+<div class="top"><div><small>Best match</small><h3 id="fb">—</h3><small id="fs"></small></div><div class="score" id="fp">—</div></div>
+<svg id="shirt" viewBox="0 0 420 400" role="img" aria-label="Shirt diagram of the best match with measurements"></svg>
+<div class="ideal" id="ideal"></div>
+<div id="fshop"></div>
+</div>
+</div>
+</header>
+
+<section class="band" id="results">
+<div class="wrap">
+<div class="bar"><div><h2>Ranked matches</h2><p id="sum"></p></div>
+<div class="tools"><label for="minfit" style="color:var(--mute)">Show<select id="minfit"><option value="12">Top 12</option><option value="24">Top 24</option><option value="999">All fits</option></select></label></div></div>
+<div class="list" id="list"></div>
+</div>
+</section>
+
+<section class="band how" id="database">
+<div class="wrap">
+<div class="bar"><div><h2>Brand database</h2><p>Garment measurements by brand, fit and size. Chest and waist are full circumference of the shirt laid flat ×2; length is centre back from collar seam to hem; sleeve is centre back to cuff.</p></div>
+<div class="tools"><select id="dbb" aria-label="Filter by brand"></select><select id="dbt" aria-label="Filter by type"><option value="">Dress and casual</option><option value="dress">Dress</option><option value="casual">Casual</option></select></div></div>
+<div class="scroll"><table class="stack" id="db"><thead><tr><th>Brand</th><th>Fit</th><th>Type</th><th>Size</th><th class="num">Chest</th><th class="num">Waist</th><th class="num">Length</th><th class="num">Sleeve</th></tr></thead><tbody></tbody></table></div>
+</div>
+</section>
+
+<section class="band" id="method">
+<div class="wrap">
+<h2>How the match is scored</h2>
+<div class="cols" style="margin-top:20px">
+<div><h3>Ease</h3><p>Ease is the shirt minus your body. Target chest ease is 3 in for slim, 5 in for regular and 7.5 in for relaxed (half an inch more for casual). Target waist ease is 3.5, 6 and 9 in. Too tight is penalised about 1.5 times as hard as too loose. The fine-tune setting moves both targets by 1 in (half a collar size) or 2 in (a full collar size).</p></div>
+<div><h3>Length from height</h3><p>Ideal back length is 45.5% of height for tucked dress shirts and 41.5% for untucked casual shirts. Ideal sleeve (centre back to cuff) is 49% of height. A 5′10″ person gets about 31.9 in, 29.1 in and 34.3 in.</p></div>
+<div><h3>Overall score</h3><p>Chest counts 35%, waist 30%, length 15% and sleeve 20% (with a neck size entered: 30/25/10/15 and neck 20%). Dress shirts sold in several sleeve lengths use the closest one. Each fit is shown in its best size.</p></div>
+</div>
+<p class="note">Measurements are approximations compiled from each brand's published size charts and rounded to the nearest quarter inch. Brands revise their cuts, so check the current chart on the brand's site before you buy. Shop links open each brand's own site search for that fit; most sites don't accept a size in the address, so pick the suggested size there, or use the size search link, which runs a web search limited to that brand's site.</p>
+</div>
+</section>
+
+<footer class="band"><div class="wrap" id="links"></div></footer>
+
+<script>
+{
+// ---------- Database ----------
+// Each line: brand, fit, type, sizes, chest of first size + step, waist drop (chest−waist),
+// length first + step, sleeve: list of offered lengths (dress) or first + step (casual).
+const NECK=['14.5','15','15.5','16','16.5','17','17.5','18'];
+const ALPHA=['XS','S','M','L','XL','XXL'];
+const DS=[32,33,34,35,36,37];
+const L=[
+['Charles Tyrwhitt','Extra slim','dress',NECK,38,2,5,31,.25,DS],
+['Charles Tyrwhitt','Slim','dress',NECK,40.5,2,4,31.5,.25,DS],
+['Charles Tyrwhitt','Classic','dress',NECK,42,2,1.5,32,.25,DS],
+['Charles Tyrwhitt','Slim','casual',ALPHA.slice(1),40,2.5,3.5,29.5,.5,[33.5,.75]],
+['Charles Tyrwhitt','Classic','casual',ALPHA.slice(1),43,2.5,2,30,.5,[33.75,.75]],
+['Bonobos','Tailored','casual',ALPHA,36.5,2.5,4,28.5,.5,[32.5,.75]],
+['Bonobos','Slim','casual',ALPHA,38,3,3,29,.5,[33,.75]],
+['Bonobos','Standard','casual',ALPHA,40.5,3,1.5,29.5,.5,[33,.75]],
+['Bonobos','Jetsetter tailored','dress',NECK,38.5,2,4.5,30.75,.25,DS],
+['Bonobos','Jetsetter slim','dress',NECK,40,2,4,31,.25,DS],
+['Bonobos','Jetsetter standard','dress',NECK,43,2,2,31.5,.25,DS],
+['TM Lewin','Super fitted','dress',NECK,37,2,5,31,.25,[33,34,35,36,37]],
+['TM Lewin','Fitted','dress',NECK,39.5,2,4,31.25,.25,[33,34,35,36,37]],
+['TM Lewin','Slim','dress',NECK,41,2,3,31.5,.25,[33,34,35,36,37]],
+['TM Lewin','Regular','dress',NECK,43,2,1.5,32,.25,[33,34,35,36,37]],
+['Hawes & Curtis','Extra slim','dress',NECK,38.5,2,5,31,.25,[33,34,35,36,37]],
+['Hawes & Curtis','Slim','dress',NECK,40.5,2,4,31.25,.25,[33,34,35,36,37]],
+['Hawes & Curtis','Relaxed slim','dress',NECK,42.5,2,3,31.5,.25,[33,34,35,36,37]],
+['Hawes & Curtis','Classic','dress',NECK,45,2,1.5,32,.25,[33,34,35,36,37]],
+['Hawes & Curtis','Slim','casual',ALPHA.slice(1),40.5,2.5,4,29.5,.5,[33.5,.75]],
+['Suitsupply','Slim','dress',NECK,40,2,4.5,31.25,.4,[33.5,35.5]],
+['Suitsupply','Slim','casual',ALPHA,37.5,2.75,4,29,.5,[33,.75]],
+['Brooks Brothers','Milano (slim)','dress',NECK,39,2,4.5,31.5,.25,DS],
+['Brooks Brothers','Regent (regular)','dress',NECK,42.5,2,3,32,.25,DS],
+['Brooks Brothers','Madison (relaxed)','dress',NECK,46,2,1,32.5,.25,DS],
+['Brooks Brothers','Milano','casual',ALPHA,38,3,4,29.5,.5,[33,.75]],
+['Brooks Brothers','Regent','casual',ALPHA,40.5,3,2.5,30.5,.5,[33.5,.75]],
+['Brooks Brothers','Madison','casual',ALPHA,43,3,1,31,.5,[33.5,.75]],
+['J.Crew','Ludlow slim','dress',NECK,40,2,4,31,.25,[32,33,34,35,36]],
+['J.Crew','Slim','casual',ALPHA,37.5,3,3,29,.5,[33,.75]],
+['J.Crew','Classic','casual',ALPHA,40,3,1.5,29.5,.5,[33.25,.75]],
+['Ralph Lauren','Slim fit','dress',NECK,41,2,3.5,31.5,.25,DS],
+['Ralph Lauren','Custom fit','dress',NECK,43,2,2.5,31.75,.25,DS],
+['Ralph Lauren','Classic fit','dress',NECK,45,2,1.5,32,.25,DS],
+['Ralph Lauren','Slim fit','casual',ALPHA,38.5,3,3,29.5,.5,[33.5,.75]],
+['Ralph Lauren','Custom fit','casual',ALPHA,40.5,3,2.5,30,.5,[33.5,.75]],
+['Ralph Lauren','Classic fit','casual',ALPHA,43,3.25,1,31,.5,[33.75,.75]],
+['Eton','Super slim','dress',NECK,38.5,2,5.5,31.25,.3,[34,35.5]],
+['Eton','Slim','dress',NECK,40.5,2,4.5,31.5,.3,[34,35.5]],
+['Eton','Contemporary','dress',NECK,42.5,2,3,31.75,.3,[34,35.5]],
+['Eton','Classic','dress',NECK,45.5,2,1.5,32,.3,[34,35.5]],
+['Banana Republic','Slim','dress',NECK,40,2,3.5,31,.25,[32,33,34,35,36]],
+['Banana Republic','Slim','casual',ALPHA,38,2.75,3,29.25,.5,[33,.75]],
+['Banana Republic','Standard','casual',ALPHA,40.5,3,1.5,29.75,.5,[33.25,.75]],
+['Jos. A. Bank','Slim','dress',NECK,40,2,4,31.5,.25,DS],
+['Jos. A. Bank','Tailored','dress',NECK,42,2,3,32,.25,DS],
+['Jos. A. Bank','Traditional','dress',NECK,45.5,2,1,32.5,.25,DS],
+['Spier & Mackay','Extra slim','dress',NECK,37.5,2,5,31,.25,[33,34,35,36]],
+['Spier & Mackay','Slim','dress',NECK,38.5,2,4.5,31.25,.25,[33,34,35,36]],
+['Spier & Mackay','Contemporary','dress',NECK,40,2,3,31.5,.25,[33,34,35,36]],
+['Untuckit','Slim','casual',ALPHA,39.5,3,2.5,28,.5,[32.75,.75]],
+['Untuckit','Regular','casual',ALPHA,40.5,3,1.5,28.25,.5,[33,.75]],
+['Untuckit','Relaxed','casual',ALPHA,43.5,3,.5,28.5,.5,[33.25,.75]],
+['Todd Snyder','Slim','casual',ALPHA,38,2.75,3,29.25,.5,[33,.75]],
+['Uniqlo','Slim','casual',ALPHA,37.5,2.75,3,28.75,.5,[32.75,.75]],
+['Uniqlo','Regular','casual',ALPHA,40.5,3,1,29.25,.5,[33,.75]],
+['Lands\u2019 End','Tailored','casual',ALPHA,39,3,2.5,30,.5,[33.25,.75]],
+['Lands\u2019 End','Traditional','casual',ALPHA,42,3,.5,31,.5,[33.5,.75]],
+];
+const SITES={'Charles Tyrwhitt':'https://www.charlestyrwhitt.com','Bonobos':'https://bonobos.com','TM Lewin':'https://www.tmlewin.co.uk','Hawes & Curtis':'https://www.hawesandcurtis.com','Suitsupply':'https://suitsupply.com','Brooks Brothers':'https://www.brooksbrothers.com','J.Crew':'https://www.jcrew.com','Ralph Lauren':'https://www.ralphlauren.com','Eton':'https://www.etonshirts.com','Banana Republic':'https://bananarepublic.gap.com','Jos. A. Bank':'https://www.josbank.com','Spier & Mackay':'https://www.spierandmackay.com','Untuckit':'https://www.untuckit.com','Todd Snyder':'https://www.toddsnyder.com','Uniqlo':'https://www.uniqlo.com','Lands\u2019 End':'https://www.landsend.com'};
+// Site search URL prefix per brand; the query is appended URL-encoded.
+const SEARCH={'Charles Tyrwhitt':'https://www.charlestyrwhitt.com/us/search?q=','Bonobos':'https://bonobos.com/search?q=','TM Lewin':'https://www.tmlewin.co.uk/search?q=','Hawes & Curtis':'https://www.hawesandcurtis.com/search?q=','Suitsupply':'https://suitsupply.com/en-us/search?q=','Brooks Brothers':'https://www.brooksbrothers.com/search?q=','J.Crew':'https://www.jcrew.com/r/search/?N=0&Nloc=en&Ntrm=','Ralph Lauren':'https://www.ralphlauren.com/search?q=','Eton':'https://www.etonshirts.com/search?q=','Banana Republic':'https://bananarepublic.gap.com/browse/search.do?searchText=','Jos. A. Bank':'https://www.josbank.com/search?q=','Spier & Mackay':'https://www.spierandmackay.com/search?q=','Untuckit':'https://www.untuckit.com/search?q=','Todd Snyder':'https://www.toddsnyder.com/search?q=','Uniqlo':'https://www.uniqlo.com/us/en/search?q=','Lands\u2019 End':'https://www.landsend.com/search?q='};
+const q=x=>Math.round(x*4)/4;
+const DB=L.map(([b,f,t,sz,c,ci,d,l,li,sl])=>({b,f,t,sizes:sz.map((s,i)=>({s,neck:t==='dress'?+s:null,c:q(c+ci*i),w:q(c+ci*i-d),l:q(l+li*i),sl:t==='dress'?sl:[q(sl[0]+sl[1]*i)]}))}));
+
+// ---------- Helpers ----------
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const radio=n=>document.querySelector(`input[name=${n}]:checked`).value;
+let unit='in';
+const show=v=>unit==='cm'?(v*2.54).toFixed(1):(Math.round(v*4)/4).toFixed(2).replace(/\.?0+$/,'');
+const U=()=>unit==='cm'?' cm':' in';
+const signed=v=>(v>0?'+':v<0?'−':'±')+show(Math.abs(v))+U();
+const EASE={slim:[3,3.5],regular:[5,6],relaxed:[7.5,9]};
+
+function part(dev,kt,kl){return Math.max(0,100-(dev<0?kt:kl)*Math.abs(dev))}
+function evaluate(line,body){
+  const [ce,we]=EASE[body.p].map(e=>e+body.a),casual=line.t==='casual';
+  const ic=body.c+ce+(casual?.5:0),iw=body.w+we+(casual?.5:0);
+  const il=body.h*(casual?.415:.455),is=body.h*.49;
+  let best=null;
+  for(const z of line.sizes){
+    const sl=z.sl.reduce((a,b)=>Math.abs(b-is)<Math.abs(a-is)?b:a);
+    const d={c:z.c-ic,w:z.w-iw,l:z.l-il,s:sl-is};
+    const sc={c:part(d.c,30,20),w:part(d.w,18,13),l:part(d.l,16,12),s:part(d.s,18,14)};
+    let tot;
+    if(body.n&&z.neck){d.n=z.neck-(body.n+.5);sc.n=part(d.n,60,30);tot=.3*sc.c+.25*sc.w+.1*sc.l+.15*sc.s+.2*sc.n}
+    else tot=.35*sc.c+.3*sc.w+.15*sc.l+.2*sc.s;
+    // a chest that cannot close is disqualifying
+    if(z.c-body.c<1)tot*=.5;
+    if(!best||tot>best.tot)best={line,z,sl,d,sc,tot,ideal:{c:ic,w:iw,l:il,s:is}};
+  }
+  return best;
+}
+
+// ---------- Inputs ----------
+const ids=['chest','waist','height','neck'];
+function body(){
+  const k=unit==='cm'?1/2.54:1,v=i=>parseFloat($(i).value)*k;
+  return{c:v('chest'),w:v('waist'),h:v('height'),n:$('neck').value?v('neck'):null,t:radio('t'),p:radio('p'),a:+$('adj').value};
+}
+function setUnit(nu){
+  if(nu===unit)return;
+  const f=nu==='cm'?2.54:1/2.54;
+  for(const i of ids){const e=$(i);if(e.value)e.value=+(parseFloat(e.value)*f).toFixed(nu==='cm'?1:2)}
+  $('neck').placeholder=nu==='cm'?'e.g. 39':'e.g. 15.5';
+  unit=nu;
+}
+
+// ---------- Rendering ----------
+const col=dev=>Math.abs(dev)<.75?'var(--good)':dev<0?'var(--acc)':'var(--warn)';
+function gauge(lbl,dev,range){
+  const pos=Math.max(3,Math.min(97,50+dev/range*50));
+  return `<span>${lbl}</span><span class="t"><span class="m" style="left:${pos}%;background:${col(dev)}"></span></span><span class="n">${Math.abs(dev)<.25?'Right on ideal':signed(dev)+(dev<0?(lbl==='Chest'||lbl==='Waist'?' tighter':' shorter'):(lbl==='Chest'||lbl==='Waist'?' looser':' longer'))+' than ideal'}</span>`;
+}
+function sizeText(r){
+  const z=r.z;return r.line.t==='dress'?`Collar <b>${z.s}</b> · sleeve <b>${show(r.sl)}${U()}</b>`:`Size <b>${z.s}</b>`;
+}
+function shop(r){
+  const l=r.line,fit=l.f.replace(/\s*\(.*\)/,''),kind=l.t==='dress'?'dress shirt':'shirt';
+  const host=new URL(SITES[l.b]).hostname.replace(/^www\./,'');
+  const sz=l.t==='dress'?`${r.z.s} ${Math.round(r.sl)}`:r.z.s;
+  const site=SEARCH[l.b]+encodeURIComponent(`${fit} ${kind}`);
+  const web='https://www.google.com/search?q='+encodeURIComponent(`site:${host} ${fit} fit ${kind} ${sz}`);
+  return `<div class="shop"><a href="${esc(site)}" target="_blank" rel="noopener" title="${esc(fit+' '+kind+'s at '+l.b)}">Shop at ${esc(l.b)} ↗</a><a class="w" href="${esc(web)}" target="_blank" rel="noopener">Search size ${esc(sz.replace(' ','/'))}</a></div>`;
+}
+function chart(r){
+  const l=r.line,dress=l.t==='dress';
+  return `<details class="ch"><summary>${esc(l.b)} ${esc(l.f)} size chart</summary><div class="scroll"><table><thead><tr><th>${dress?'Collar':'Size'}</th><th class="num">Chest</th><th class="num">Waist</th><th class="num">Length</th><th class="num">Sleeve</th></tr></thead><tbody>${l.sizes.map(z=>`<tr${z===r.z?' class="on"':''}><td>${esc(z.s)}${z===r.z?' ✓':''}</td><td class="num">${show(z.c)}</td><td class="num">${show(z.w)}</td><td class="num">${show(z.l)}</td><td class="num">${dress?z.sl[0]+'–'+z.sl[z.sl.length-1]:show(z.sl[0])}</td></tr>`).join('')}</tbody></table></div><p>Garment measurements in ${unit==='cm'?'centimetres':'inches'}. ✓ marks your suggested size; the ideal for you is chest ${show(r.ideal.c)}, waist ${show(r.ideal.w)}, length ${show(r.ideal.l)}, sleeve ${show(r.ideal.s)}.${dress?' Sleeve shows the lengths offered (inches).':''}</p></details>`;
+}
+function card(r,i){
+  const z=r.z,d=r.d;
+  return `<article class="card"><div class="hd"><div><div class="rank">#${i+1} · ${esc(r.line.t)}</div><h3>${esc(r.line.b)}</h3><div>${esc(r.line.f)}</div></div><div class="pct" style="color:${r.tot>=85?'var(--good)':r.tot>=70?'var(--ink)':'var(--acc)'}">${Math.round(r.tot)}%</div></div>
+<div class="size">${sizeText(r)} · shirt chest ${show(z.c)}, waist ${show(z.w)}, length ${show(z.l)}</div>
+<div class="g">${gauge('Chest',d.c,4)}${gauge('Waist',d.w,5)}${gauge('Length',d.l,3)}${gauge('Sleeve',d.s,2.5)}${d.n!=null?gauge('Neck',d.n,1.5):''}</div>${chart(r)}${shop(r)}</article>`;
+}
+function shirt(r){
+  const d=r.d,z=r.z,c=k=>col(d[k]).replace('var(--good)','#4cc38a').replace('var(--acc)','#ff7a62').replace('var(--warn)','#f3c04b');
+  const lab=(x,y,t1,t2,k,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" fill="#fff" font-size="15" font-weight="600">${t1}</text><text x="${x}" y="${y+17}" text-anchor="${anchor}" fill="${c(k)}" font-size="13">${t2}</text>`;
+  const dv=k=>Math.abs(d[k])<.25?'ideal':signed(d[k]);
+  $('shirt').innerHTML=`
+<defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#eef4fc"/><stop offset="1" stop-color="#c9d8ef"/></linearGradient></defs>
+<ellipse cx="210" cy="388" rx="120" ry="8" fill="#0d1d3b" opacity=".5"/>
+<path d="M150 40 L120 50 L62 78 L24 210 L60 222 L92 128 L100 372 Q210 386 320 372 L328 128 L360 222 L396 210 L358 78 L300 50 L270 40 Q210 64 150 40Z" fill="url(#sg)" stroke="#9fb4d6" stroke-width="2"/>
+<path d="M24 210 L60 222 L62 206 L28 196Z" fill="#b8cbe8"/><path d="M396 210 L360 222 L358 206 L392 196Z" fill="#b8cbe8"/>
+<path d="M150 40 L176 74 L210 60 L244 74 L270 40 Q210 64 150 40Z" fill="#fff" stroke="#9fb4d6" stroke-width="2"/>
+<line x1="210" y1="66" x2="210" y2="376" stroke="#9fb4d6" stroke-width="1.5"/>
+${[110,160,210,260,310].map(y=>`<circle cx="210" cy="${y}" r="3.5" fill="#9fb4d6"/>`).join('')}
+<g stroke-width="3" stroke-linecap="round">
+<line x1="96" y1="150" x2="324" y2="150" stroke="${c('c')}"/>
+<line x1="98" y1="262" x2="322" y2="262" stroke="${c('w')}"/>
+<line x1="292" y1="54" x2="292" y2="372" stroke="${c('l')}"/>
+<line x1="70" y1="78" x2="36" y2="200" stroke="${c('s')}"/>
+</g>
+<g font-family="Inter,system-ui,sans-serif">
+<rect x="132" y="112" width="156" height="40" rx="8" fill="#26457d" opacity=".92"/>${lab(210,127,'Chest '+show(z.c)+U(),dv('c'),'c')}
+<rect x="132" y="224" width="156" height="40" rx="8" fill="#26457d" opacity=".92"/>${lab(210,239,'Waist '+show(z.w)+U(),dv('w'),'w')}
+<rect x="234" y="296" width="116" height="40" rx="8" fill="#26457d" opacity=".92"/>${lab(292,311,'Length '+show(z.l),dv('l'),'l')}
+<rect x="4" y="110" width="116" height="40" rx="8" fill="#26457d" opacity=".92"/>${lab(62,125,'Sleeve '+show(r.sl),dv('s'),'s')}
+</g>`;
+}
+let rows=[];
+function run(){
+  const b=body();
+  if(!(b.c>20&&b.w>18&&b.h>48)){ $('sum').textContent='Enter chest, waist and height to see matches.';return }
+  const res=DB.filter(l=>l.t===b.t).map(l=>evaluate(l,b)).sort((x,y)=>y.tot-x.tot);
+  const top=res[0],n=+$('minfit').value;
+  $('list').innerHTML=res.slice(0,n).map(card).join('');
+  rows=res.map((r,i)=>{const a=new DOMParser().parseFromString(shop(r),'text/html').querySelectorAll('a');return{Rank:i+1,Brand:r.line.b,Fit:r.line.f,Size:r.z.s,Sleeve:r.line.t==='dress'?show(r.sl)+U():'',Score:Math.round(r.tot)+'%','Brand search':a[0].href,'Web search':a[1].href}});
+  const good=res.filter(r=>r.tot>=85).length;
+  $('sum').textContent=`${res.length} ${b.t} fits compared for a ${b.p} fit. ${good} score 85% or better.`;
+  $('fb').textContent=top.line.b+' · '+top.line.f;
+  $('fs').innerHTML=sizeText(top);
+  $('fshop').innerHTML=shop(top);
+  $('fp').textContent=Math.round(top.tot)+'%';
+  shirt(top);
+  const I=top.ideal;
+  $('ideal').innerHTML=[['Ideal chest',I.c],['Ideal waist',I.w],['Ideal length',I.l],['Ideal sleeve',I.s]].map(([k,v])=>`<div>${k}<b>${show(v)}${U()}</b></div>`).join('');
+  try{localStorage.setItem('sff',JSON.stringify({u:unit,v:ids.map(i=>$(i).value),t:b.t,p:b.p,a:$('adj').value}))}catch(e){}
+}
+function db(){
+  const fb=$('dbb').value,ft=$('dbt').value;
+  $('db').tBodies[0].innerHTML=DB.filter(l=>(!fb||l.b===fb)&&(!ft||l.t===ft)).flatMap(l=>l.sizes.map(z=>`<tr><td>${esc(l.b)}</td><td>${esc(l.f)}</td><td>${l.t}</td><td>${esc(z.s)}</td><td class="num">${show(z.c)}</td><td class="num">${show(z.w)}</td><td class="num">${show(z.l)}</td><td class="num">${z.sl.map(show).join(' / ')}</td></tr>`)).join('');
+}
+const brands=[...new Set(DB.map(l=>l.b))];
+$("dbb").innerHTML="<option value=\"\">All brands</option>"+brands.map(b=>`<option>${esc(b)}</option>`).join('');
+$('links').innerHTML='<p style="margin:0 0 8px">Brand size guides:</p><p style="margin:0;display:flex;flex-wrap:wrap;gap:8px 18px">'+brands.map(b=>`<a href="${SITES[b]}">${esc(b)}</a>`).join('')+'</p><p style="margin:16px 0 0">Measurements are approximate and for guidance only. Brand names belong to their owners; this tool is not affiliated with any of them.</p>';
+
+// restore saved inputs
+try{const s=JSON.parse(localStorage.getItem('sff')||'null');if(s){if(s.u==='cm'){$('u-cm').checked=true;unit='cm'}s.v.forEach((v,i)=>$(ids[i]).value=v);if(s.a!=null)$('adj').value=s.a;document.querySelector(`input[name=t][value=${s.t}]`).checked=true;document.querySelector(`input[name=p][value=${s.p}]`).checked=true}}catch(e){}
+
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('f').addEventListener('input',e=>{if(e.target.name==='u')setUnit(e.target.value);run();db()});
+$('minfit').addEventListener('change',run);
+$('dbb').addEventListener('change',db);$('dbt').addEventListener('change',db);
+addEventListener('claude:export',e=>e.detail.setRows('#list',rows));
+$('dbb').value=brands[0];run();db();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
