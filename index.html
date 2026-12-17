@@ -172,7 +172,7 @@ button{font:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:1
 <div class="wrap">
 <h2>How the match is scored</h2>
 <div class="cols" style="margin-top:20px">
-<div><h3>Ease</h3><p>Ease is the shirt minus your body. Default chest ease is 2.5 in for slim, 4.5 in for regular and 7 in for relaxed (half an inch more for casual untucked). Default waist ease is 3, 5.5 and 8.5 in. Within an inch of ideal, tight and loose count the same; beyond an inch too tight, the penalty roughly doubles. Calibrating with a shirt that fits you replaces these defaults with that shirt's ease over your body. The fine-tune setting moves both targets by 1 in (half a collar size) or 2 in (a full collar size).</p></div>
+<div><h3>Ease</h3><p>Ease is the shirt minus your body. Default chest ease is 2.5 in for slim, 4.5 in for regular and 7 in for relaxed (half an inch more for casual untucked). Default waist ease is 3, 5.5 and 8.5 in. Being off by a little costs little, and the cost grows faster the further off a shirt is: 1 in off loses k points, 2 in loses 3k and 3 in loses 6k. Too tight costs about half as much again as too loose (chest k is 24 tight and 16 loose; waist 16 and 11; sleeve 18 short and 12 long; neck 80 tight and 40 loose). Calibrating with a shirt that fits you replaces these defaults with that shirt's ease over your body. The fine-tune setting moves both targets by 1 in (half a collar size) or 2 in (a full collar size).</p></div>
 <div><h3>Length from height</h3><p>A dress shirt needs a back length of at least 40% of height to stay tucked; shorter loses points, and extra length barely matters. Casual untucked shirts aim for 41.5% of height, and too long and too short both count. Ideal sleeve (centre back to cuff) is 49% of height. A 5′10″ person gets about 28 in minimum for dress, 29.1 in for casual untucked and 34.3 in for sleeve.</p></div>
 <div><h3>Overall score</h3><p>Dress shirts: chest 38%, waist 32%, sleeve 25%, length 5%. Casual untucked shirts: chest 28%, waist 22%, sleeve 20%, length 30%. With a neck size entered, a collar labelled 15 is taken to fit a 15 in neck (the room is already built in), and neck takes 20% and the rest scale down. Dress shirts sold in several sleeve lengths use the closest one. Every size of every fit is ranked separately.</p></div>
 </div>
@@ -269,9 +269,9 @@ const U=()=>unit==='cm'?' cm':' in';
 const signed=v=>(v>0?'+':v<0?'−':'±')+show(Math.abs(v))+U();
 const EASE={slim:[2.5,3],regular:[4.5,5.5],relaxed:[7,8.5]};
 
-function part(dev,kt,kl){return Math.max(0,100-(dev<0?kt:kl)*Math.abs(dev))}
+// Penalty grows with the square of the miss: k points at 1 in off, 3k at 2 in, 6k at 3 in. kt applies when too tight or short, kl when too loose or long.
+function part(dev,kt,kl){const a=Math.abs(dev);return Math.max(0,100-(dev<0?kt:kl)*(a+a*a)/2)}
 // Symmetric within 1 in of ideal; beyond 1 in tight, the steeper rate kt2 applies.
-function pt(dev,kt,kl,kt2){if(dev>=0)return Math.max(0,100-kl*dev);const a=-dev;return Math.max(0,100-(a<=1?kt*a:kt+kt2*(a-1)))}
 function evaluate(line,body){
   const casual=line.t==='casual';
   // Ease target: from the reference shirt if one is chosen, else from the fit preference.
@@ -285,11 +285,11 @@ function evaluate(line,body){
     const d={c:z.c-ic,w:z.w-iw,l:z.l-il,s:sl-is};
     // Dress: il is the shortest length that stays tucked; only shorter loses points, and extra length barely matters.
     // Casual: worn untucked, so too long and too short both count.
-    const sl_=casual?part(d.l,16,14):(d.l<0?part(d.l,20,0):Math.max(0,100-2*Math.max(0,d.l-4)));
-    const sc={c:pt(d.c,20,20,38),w:pt(d.w,13,13,22),l:sl_,s:part(d.s,18,14)};
+    const sl_=casual?part(d.l,16,12):(d.l<0?part(d.l,20,0):Math.max(0,100-2*Math.max(0,d.l-4)));
+    const sc={c:part(d.c,24,16),w:part(d.w,16,11),l:sl_,s:part(d.s,18,12)};
     const W=casual?{c:.28,w:.22,l:.3,s:.2}:{c:.38,w:.32,l:.05,s:.25};
     let tot;
-    if(body.n&&z.neck){d.n=z.neck-body.n;sc.n=part(d.n,60,30);tot=.8*(W.c*sc.c+W.w*sc.w+W.l*sc.l+W.s*sc.s)+.2*sc.n}
+    if(body.n&&z.neck){d.n=z.neck-body.n;sc.n=part(d.n,80,40);tot=.8*(W.c*sc.c+W.w*sc.w+W.l*sc.l+W.s*sc.s)+.2*sc.n}
     else tot=W.c*sc.c+W.w*sc.w+W.l*sc.l+W.s*sc.s;
     // a chest that cannot close is disqualifying
     if(z.c-body.c<Math.min(1,R?R.c-body.c-.5:1))tot*=.5;
