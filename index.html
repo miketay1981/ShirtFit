@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shirt fit finder</title>
-<meta name="claude:search" content="A shirt size and fit finder: enter chest, waist and height, choose dress or casual and slim, regular or relaxed, and it ranks shirt brands and fits by how close their garment measurements come to your ideal. Shows a shirt diagram and fit gauges for chest, waist, body length and sleeve, a size chart for each brand fit, links to search each brand's site for the matching fit and size, plus a searchable table of brand size charts. Like a menswear size calculator or fit predictor.">
+<meta name="claude:search" content="A shirt size and fit finder: enter chest, waist and height, choose dress or casual untucked and slim, regular or relaxed, and it ranks shirt brands and fits by how close their garment measurements come to your ideal. Shows a shirt diagram and fit gauges for chest, waist, body length and sleeve, a size chart for each brand fit, links to search each brand's site for the matching fit and size, plus a searchable table of brand size charts. Like a menswear size calculator or fit predictor.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -121,7 +121,7 @@ button{font:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:1
 <label for="neck" style="max-width:220px">Neck (optional, dress shirts)<input id="neck" type="number" inputmode="decimal" step="0.25" placeholder="e.g. 15.5"></label>
 <fieldset class="seg"><legend>Shirt type</legend>
 <label><input type="radio" name="t" id="t-d" value="dress" checked><span>Dress</span></label>
-<label><input type="radio" name="t" id="t-c" value="casual"><span>Casual</span></label>
+<label><input type="radio" name="t" id="t-c" value="casual"><span>Casual untucked</span></label>
 </fieldset>
 <fieldset class="seg"><legend>How you like it to fit</legend>
 <label><input type="radio" name="p" id="p-s" value="slim"><span>Slim</span></label>
@@ -163,7 +163,7 @@ button{font:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:1
 <section class="band how" id="database">
 <div class="wrap">
 <div class="bar"><div><h2>Brand database</h2><p>Garment measurements by brand, fit and size. Chest and waist are full circumference of the shirt laid flat ×2; length is centre back from collar seam to hem; sleeve is centre back to cuff.</p></div>
-<div class="tools"><select id="dbb" aria-label="Filter by brand"></select><select id="dbt" aria-label="Filter by type"><option value="">Dress and casual</option><option value="dress">Dress</option><option value="casual">Casual</option></select></div></div>
+<div class="tools"><select id="dbb" aria-label="Filter by brand"></select><select id="dbt" aria-label="Filter by type"><option value="">Dress and casual untucked</option><option value="dress">Dress</option><option value="casual">Casual untucked</option></select></div></div>
 <div class="scroll"><table class="stack" id="db"><thead><tr><th>Brand</th><th>Fit</th><th>Type</th><th>Source</th><th>Size</th><th class="num">Chest</th><th class="num">Waist</th><th class="num">Length</th><th class="num">Sleeve</th></tr></thead><tbody></tbody></table></div>
 </div>
 </section>
@@ -172,9 +172,9 @@ button{font:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:1
 <div class="wrap">
 <h2>How the match is scored</h2>
 <div class="cols" style="margin-top:20px">
-<div><h3>Ease</h3><p>Ease is the shirt minus your body. Default chest ease is 2.5 in for slim, 4.5 in for regular and 7 in for relaxed (half an inch more for casual). Default waist ease is 3, 5.5 and 8.5 in. Within an inch of ideal, tight and loose count the same; beyond an inch too tight, the penalty roughly doubles. Calibrating with a shirt that fits you replaces these defaults with that shirt's ease over your body. The fine-tune setting moves both targets by 1 in (half a collar size) or 2 in (a full collar size).</p></div>
-<div><h3>Length from height</h3><p>Ideal back length is 45.5% of height for tucked dress shirts and 41.5% for untucked casual shirts. A dress shirt only loses points if it is too short to stay tucked; extra length barely matters. Casual shirts are worn untucked, so too long and too short both count. Ideal sleeve (centre back to cuff) is 49% of height. A 5′10″ person gets about 31.9 in, 29.1 in and 34.3 in.</p></div>
-<div><h3>Overall score</h3><p>Dress shirts: chest 38%, waist 32%, sleeve 25%, length 5%. Casual shirts: chest 32%, waist 25%, sleeve 23%, length 20%. With a neck size entered, neck takes 20% and the rest scale down. Dress shirts sold in several sleeve lengths use the closest one. Every size of every fit is ranked separately.</p></div>
+<div><h3>Ease</h3><p>Ease is the shirt minus your body. Default chest ease is 2.5 in for slim, 4.5 in for regular and 7 in for relaxed (half an inch more for casual untucked). Default waist ease is 3, 5.5 and 8.5 in. Within an inch of ideal, tight and loose count the same; beyond an inch too tight, the penalty roughly doubles. Calibrating with a shirt that fits you replaces these defaults with that shirt's ease over your body. The fine-tune setting moves both targets by 1 in (half a collar size) or 2 in (a full collar size).</p></div>
+<div><h3>Length from height</h3><p>Ideal back length is 45.5% of height for tucked dress shirts and 41.5% for casual untucked shirts. A dress shirt only loses points if it is too short to stay tucked; extra length barely matters. Casual untucked shirts are worn out, so too long and too short both count. Ideal sleeve (centre back to cuff) is 49% of height. A 5′10″ person gets about 31.9 in, 29.1 in and 34.3 in.</p></div>
+<div><h3>Overall score</h3><p>Dress shirts: chest 38%, waist 32%, sleeve 25%, length 5%. Casual untucked shirts: chest 28%, waist 22%, sleeve 20%, length 30%. With a neck size entered, neck takes 20% and the rest scale down. Dress shirts sold in several sleeve lengths use the closest one. Every size of every fit is ranked separately.</p></div>
 </div>
 <p class="note">Fits marked <b>Brand chart</b> use the garment measurements the brand publishes (source linked in each chart). Fits marked <b>Estimate</b> are approximations we have not yet checked against a published chart; tick “Brand charts only” to hide them. Brands revise their cuts, so check the current chart on the brand's site before you buy. Shop links open each brand's own site search for that fit; most sites don't accept a size in the address, so pick the suggested size there, or use the size search link, which runs a web search limited to that brand's site.</p>
 </div>
@@ -287,7 +287,7 @@ function evaluate(line,body){
     // Casual: worn untucked, so too long and too short both count.
     const sl_=casual?part(d.l,16,14):(d.l<-.5?part(d.l+.5,30,0):Math.max(0,100-3*Math.max(0,d.l-3)));
     const sc={c:pt(d.c,20,20,38),w:pt(d.w,13,13,22),l:sl_,s:part(d.s,18,14)};
-    const W=casual?{c:.32,w:.25,l:.2,s:.23}:{c:.38,w:.32,l:.05,s:.25};
+    const W=casual?{c:.28,w:.22,l:.3,s:.2}:{c:.38,w:.32,l:.05,s:.25};
     let tot;
     if(body.n&&z.neck){d.n=z.neck-(body.n+.5);sc.n=part(d.n,60,30);tot=.8*(W.c*sc.c+W.w*sc.w+W.l*sc.l+W.s*sc.s)+.2*sc.n}
     else tot=W.c*sc.c+W.w*sc.w+W.l*sc.l+W.s*sc.s;
@@ -304,7 +304,7 @@ function evaluate(line,body){
 const key=l=>l.b+'|'+l.f+'|'+l.t;
 function fillRef(){
   const cur=$('refl').value;
-  $('refl').innerHTML='<option value="">None</option>'+DB.map(l=>`<option value="${esc(key(l))}">${esc(l.b+' · '+l.f+(l.t==='casual'?' (casual)':''))}</option>`).join('');
+  $('refl').innerHTML='<option value="">None</option>'+DB.map(l=>`<option value="${esc(key(l))}">${esc(l.b+' · '+l.f+(l.t==='casual'?' (casual untucked)':''))}</option>`).join('');
   $('refl').value=cur;fillSizes();
 }
 function fillSizes(){
@@ -355,7 +355,7 @@ function chart(r){
 function badge(l){return l.src==='brand'?`<span class="src v">Brand chart</span>`:`<span class="src e">Estimate</span>`}
 function card(r,i){
   const z=r.z,d=r.d;
-  return `<article class="card"><div class="hd"><div><div class="rank">#${i+1} · ${esc(r.line.t)} · ${badge(r.line)}</div><h3>${esc(r.line.b)}</h3><div>${esc(r.line.f)}</div></div><div class="pct" style="color:${r.tot>=85?'var(--good)':r.tot>=70?'var(--ink)':'var(--acc)'}">${Math.round(r.tot)}%</div></div>
+  return `<article class="card"><div class="hd"><div><div class="rank">#${i+1} · ${r.line.t==='casual'?'casual untucked':esc(r.line.t)} · ${badge(r.line)}</div><h3>${esc(r.line.b)}</h3><div>${esc(r.line.f)}</div></div><div class="pct" style="color:${r.tot>=85?'var(--good)':r.tot>=70?'var(--ink)':'var(--acc)'}">${Math.round(r.tot)}%</div></div>
 <div class="size">${sizeText(r)} · shirt chest ${show(z.c)}, waist ${show(z.w)}, length ${show(z.l)}</div>
 <div class="g">${gauge('Chest',d.c,4)}${gauge('Waist',d.w,5)}${gauge('Length'+(r.line.est.includes('length')?' (est.)':''),d.l,3,r.line.t==='dress')}${gauge('Sleeve',d.s,2.5)}${d.n!=null?gauge('Neck',d.n,1.5):''}</div>${chart(r)}${shop(r)}</article>`;
 }
@@ -406,7 +406,7 @@ function run(){
 }
 function db(){
   const fb=$('dbb').value,ft=$('dbt').value;
-  $('db').tBodies[0].innerHTML=DB.filter(l=>(!fb||l.b===fb)&&(!ft||l.t===ft)).flatMap(l=>l.sizes.map(z=>`<tr><td>${esc(l.b)}</td><td>${esc(l.f)}</td><td>${l.t}</td><td>${l.src==='brand'?'Brand chart':'Estimate'}</td><td>${esc(z.s)}</td><td class="num">${show(z.c)}</td><td class="num">${show(z.w)}</td><td class="num">${show(z.l)}</td><td class="num">${z.sl.map(show).join(' / ')}</td></tr>`)).join('');
+  $('db').tBodies[0].innerHTML=DB.filter(l=>(!fb||l.b===fb)&&(!ft||l.t===ft)).flatMap(l=>l.sizes.map(z=>`<tr><td>${esc(l.b)}</td><td>${esc(l.f)}</td><td>${l.t==='casual'?'casual untucked':l.t}</td><td>${l.src==='brand'?'Brand chart':'Estimate'}</td><td>${esc(z.s)}</td><td class="num">${show(z.c)}</td><td class="num">${show(z.w)}</td><td class="num">${show(z.l)}</td><td class="num">${z.sl.map(show).join(' / ')}</td></tr>`)).join('');
 }
 const brands=[...new Set(DB.map(l=>l.b))];
 $("dbb").innerHTML="<option value=\"\">All brands</option>"+brands.map(b=>`<option>${esc(b)}</option>`).join('');
