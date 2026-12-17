@@ -174,7 +174,7 @@ button{font:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:1
 <div class="cols" style="margin-top:20px">
 <div><h3>Ease</h3><p>Ease is the shirt minus your body. Default chest ease is 2.5 in for slim, 4.5 in for regular and 7 in for relaxed (half an inch more for casual untucked). Default waist ease is 3, 5.5 and 8.5 in. Within an inch of ideal, tight and loose count the same; beyond an inch too tight, the penalty roughly doubles. Calibrating with a shirt that fits you replaces these defaults with that shirt's ease over your body. The fine-tune setting moves both targets by 1 in (half a collar size) or 2 in (a full collar size).</p></div>
 <div><h3>Length from height</h3><p>A dress shirt needs a back length of at least 40% of height to stay tucked; shorter loses points, and extra length barely matters. Casual untucked shirts aim for 41.5% of height, and too long and too short both count. Ideal sleeve (centre back to cuff) is 49% of height. A 5′10″ person gets about 28 in minimum for dress, 29.1 in for casual untucked and 34.3 in for sleeve.</p></div>
-<div><h3>Overall score</h3><p>Dress shirts: chest 38%, waist 32%, sleeve 25%, length 5%. Casual untucked shirts: chest 28%, waist 22%, sleeve 20%, length 30%. With a neck size entered, neck takes 20% and the rest scale down. Dress shirts sold in several sleeve lengths use the closest one. Every size of every fit is ranked separately.</p></div>
+<div><h3>Overall score</h3><p>Dress shirts: chest 38%, waist 32%, sleeve 25%, length 5%. Casual untucked shirts: chest 28%, waist 22%, sleeve 20%, length 30%. With a neck size entered, a collar labelled 15 is taken to fit a 15 in neck (the room is already built in), and neck takes 20% and the rest scale down. Dress shirts sold in several sleeve lengths use the closest one. Every size of every fit is ranked separately.</p></div>
 </div>
 <p class="note">Fits marked <b>Brand chart</b> use the garment measurements the brand publishes (source linked in each chart). Fits marked <b>Estimate</b> are approximations we have not yet checked against a published chart; tick “Brand charts only” to hide them. Brands revise their cuts, so check the current chart on the brand's site before you buy. Shop links open each brand's own site search for that fit; most sites don't accept a size in the address, so pick the suggested size there, or use the size search link, which runs a web search limited to that brand's site.</p>
 </div>
@@ -289,7 +289,7 @@ function evaluate(line,body){
     const sc={c:pt(d.c,20,20,38),w:pt(d.w,13,13,22),l:sl_,s:part(d.s,18,14)};
     const W=casual?{c:.28,w:.22,l:.3,s:.2}:{c:.38,w:.32,l:.05,s:.25};
     let tot;
-    if(body.n&&z.neck){d.n=z.neck-(body.n+.5);sc.n=part(d.n,60,30);tot=.8*(W.c*sc.c+W.w*sc.w+W.l*sc.l+W.s*sc.s)+.2*sc.n}
+    if(body.n&&z.neck){d.n=z.neck-body.n;sc.n=part(d.n,60,30);tot=.8*(W.c*sc.c+W.w*sc.w+W.l*sc.l+W.s*sc.s)+.2*sc.n}
     else tot=W.c*sc.c+W.w*sc.w+W.l*sc.l+W.s*sc.s;
     // a chest that cannot close is disqualifying
     if(z.c-body.c<Math.min(1,R?R.c-body.c-.5:1))tot*=.5;
