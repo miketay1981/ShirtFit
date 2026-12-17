@@ -72,6 +72,8 @@ input:focus-visible,select:focus-visible,button:focus-visible,.seg input:focus-v
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .shop a.w{color:#9fbcf0!important}}
 .src{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}.src.v{background:color-mix(in srgb,var(--good) 20%,transparent);color:var(--ink)}.src.e{background:color-mix(in srgb,var(--warn) 25%,transparent);color:var(--ink)}
 .chk{display:inline-flex;align-items:center;gap:8px;color:var(--mute);min-height:44px}.chk input{width:20px;height:20px;min-height:0;accent-color:var(--ox)}
+.ref{border:1px solid #4a6aa3;border-radius:12px;padding:12px 14px 6px;margin:0}.ref legend{font-size:14px;color:#d4def0;padding:0 6px}
+.row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
 .alt{font-size:14px;color:var(--mute);margin-top:-4px}.alt b{color:var(--ink)}
 .ch summary::before{content:'▸';margin-right:8px}.ch[open] summary::before{content:'▾'}.ch summary::-webkit-details-marker{display:none}
 .ch summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--ox)}
@@ -133,6 +135,11 @@ button{font:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:1
 <option value="1">A little roomier</option>
 <option value="2">Shirts run small on me: a full size roomier</option>
 </select></label>
+<fieldset class="ref"><legend>Calibrate with a shirt that fits you well (optional)</legend>
+<div class="row2"><label for="refl">Brand and fit<select id="refl"><option value="">None</option></select></label>
+<label for="refs">Size<select id="refs"><option value="">—</option></select></label></div>
+<p class="hint" id="refmsg">Pick a shirt you already own and like the fit of. Its room over your chest and waist becomes your target for every brand.</p>
+</fieldset>
 <p class="hint">Measure chest under the arms at the fullest point and waist at the navel, tape snug but not tight. Example values shown.</p>
 </form>
 </div>
@@ -165,7 +172,7 @@ button{font:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:1
 <div class="wrap">
 <h2>How the match is scored</h2>
 <div class="cols" style="margin-top:20px">
-<div><h3>Ease</h3><p>Ease is the shirt minus your body. Target chest ease is 3 in for slim, 5 in for regular and 7.5 in for relaxed (half an inch more for casual). Target waist ease is 3.5, 6 and 9 in. Too tight is penalised about 1.5 times as hard as too loose. The fine-tune setting moves both targets by 1 in (half a collar size) or 2 in (a full collar size).</p></div>
+<div><h3>Ease</h3><p>Ease is the shirt minus your body. Default chest ease is 2.5 in for slim, 4.5 in for regular and 7 in for relaxed (half an inch more for casual). Default waist ease is 3, 5.5 and 8.5 in. Within an inch of ideal, tight and loose count the same; beyond an inch too tight, the penalty roughly doubles. Calibrating with a shirt that fits you replaces these defaults with that shirt's ease over your body. The fine-tune setting moves both targets by 1 in (half a collar size) or 2 in (a full collar size).</p></div>
 <div><h3>Length from height</h3><p>Ideal back length is 45.5% of height for tucked dress shirts and 41.5% for untucked casual shirts. A dress shirt only loses points if it is too short to stay tucked; extra length barely matters. Casual shirts are worn untucked, so too long and too short both count. Ideal sleeve (centre back to cuff) is 49% of height. A 5′10″ person gets about 31.9 in, 29.1 in and 34.3 in.</p></div>
 <div><h3>Overall score</h3><p>Dress shirts: chest 38%, waist 32%, sleeve 25%, length 5%. Casual shirts: chest 32%, waist 25%, sleeve 23%, length 20%. With a neck size entered, neck takes 20% and the rest scale down. Dress shirts sold in several sleeve lengths use the closest one. Every size of every fit is ranked separately.</p></div>
 </div>
@@ -260,12 +267,17 @@ let unit='in';
 const show=v=>unit==='cm'?(v*2.54).toFixed(1):(Math.round(v*4)/4).toFixed(2).replace(/\.?0+$/,'');
 const U=()=>unit==='cm'?' cm':' in';
 const signed=v=>(v>0?'+':v<0?'−':'±')+show(Math.abs(v))+U();
-const EASE={slim:[3,3.5],regular:[5,6],relaxed:[7.5,9]};
+const EASE={slim:[2.5,3],regular:[4.5,5.5],relaxed:[7,8.5]};
 
 function part(dev,kt,kl){return Math.max(0,100-(dev<0?kt:kl)*Math.abs(dev))}
+// Symmetric within 1 in of ideal; beyond 1 in tight, the steeper rate kt2 applies.
+function pt(dev,kt,kl,kt2){if(dev>=0)return Math.max(0,100-kl*dev);const a=-dev;return Math.max(0,100-(a<=1?kt*a:kt+kt2*(a-1)))}
 function evaluate(line,body){
-  const [ce,we]=EASE[body.p].map(e=>e+body.a),casual=line.t==='casual';
-  const ic=body.c+ce+(casual?.5:0),iw=body.w+we+(casual?.5:0);
+  const casual=line.t==='casual';
+  // Ease target: from the reference shirt if one is chosen, else from the fit preference.
+  const R=body.ref,[ce,we]=(R?[R.c-body.c,R.w-body.w]:EASE[body.p]).map(e=>e+body.a);
+  const bump=casual&&(!R||R.t!=='casual')?.5:0;
+  const ic=body.c+ce+bump,iw=body.w+we+bump;
   const il=body.h*(casual?.415:.455),is=body.h*.49;
   let best=null;const all=[];
   for(const z of line.sizes){
@@ -274,13 +286,13 @@ function evaluate(line,body){
     // Dress: length only hurts when too short to stay tucked (half an inch of grace); extra length is barely penalised.
     // Casual: worn untucked, so too long and too short both count.
     const sl_=casual?part(d.l,16,14):(d.l<-.5?part(d.l+.5,30,0):Math.max(0,100-3*Math.max(0,d.l-3)));
-    const sc={c:part(d.c,30,20),w:part(d.w,18,13),l:sl_,s:part(d.s,18,14)};
+    const sc={c:pt(d.c,20,20,38),w:pt(d.w,13,13,22),l:sl_,s:part(d.s,18,14)};
     const W=casual?{c:.32,w:.25,l:.2,s:.23}:{c:.38,w:.32,l:.05,s:.25};
     let tot;
     if(body.n&&z.neck){d.n=z.neck-(body.n+.5);sc.n=part(d.n,60,30);tot=.8*(W.c*sc.c+W.w*sc.w+W.l*sc.l+W.s*sc.s)+.2*sc.n}
     else tot=W.c*sc.c+W.w*sc.w+W.l*sc.l+W.s*sc.s;
     // a chest that cannot close is disqualifying
-    if(z.c-body.c<1)tot*=.5;
+    if(z.c-body.c<Math.min(1,R?R.c-body.c-.5:1))tot*=.5;
     const r={line,z,sl,d,sc,tot,ideal:{c:ic,w:iw,l:il,s:is}};all.push(r);
     if(!best||tot>best.tot)best=r;
   }
@@ -288,11 +300,27 @@ function evaluate(line,body){
   return best;
 }
 
+// ---------- Reference shirt ----------
+const key=l=>l.b+'|'+l.f+'|'+l.t;
+function fillRef(){
+  const cur=$('refl').value;
+  $('refl').innerHTML='<option value="">None</option>'+DB.map(l=>`<option value="${esc(key(l))}">${esc(l.b+' · '+l.f+(l.t==='casual'?' (casual)':''))}</option>`).join('');
+  $('refl').value=cur;fillSizes();
+}
+function fillSizes(){
+  const l=DB.find(x=>key(x)===$('refl').value),cur=$('refs').value;
+  $('refs').innerHTML=l?l.sizes.map(z=>`<option>${esc(z.s)}</option>`).join(''):'<option value="">—</option>';
+  if(l&&[...$('refs').options].some(o=>o.value===cur))$('refs').value=cur;
+}
+function refShirt(){
+  const l=DB.find(x=>key(x)===$('refl').value);if(!l)return null;
+  const z=l.sizes.find(x=>x.s===$('refs').value)||l.sizes[0];return {c:z.c,w:z.w,t:l.t,l,z};
+}
 // ---------- Inputs ----------
 const ids=['chest','waist','height','neck'];
 function body(){
   const k=unit==='cm'?1/2.54:1,v=i=>parseFloat($(i).value)*k;
-  return{c:v('chest'),w:v('waist'),h:v('height'),n:$('neck').value?v('neck'):null,t:radio('t'),p:radio('p'),a:+$('adj').value};
+  return{c:v('chest'),w:v('waist'),h:v('height'),n:$('neck').value?v('neck'):null,t:radio('t'),p:radio('p'),a:+$('adj').value,ref:refShirt()};
 }
 function setUnit(nu){
   if(nu===unit)return;
@@ -373,7 +401,8 @@ function run(){
   shirt(top);
   const I=top.ideal;
   $('ideal').innerHTML=[['Ideal chest',I.c],['Ideal waist',I.w],['Ideal length',I.l],['Ideal sleeve',I.s]].map(([k,v])=>`<div>${k}<b>${show(v)}${U()}</b></div>`).join('');
-  try{localStorage.setItem('sff',JSON.stringify({u:unit,v:ids.map(i=>$(i).value),t:b.t,p:b.p,a:$('adj').value}))}catch(e){}
+  const R=b.ref;$('refmsg').textContent=R?`Using your ${R.l.b} ${R.l.f} ${R.z.s} as the target: ${signed(R.c-b.c)} over your chest, ${signed(R.w-b.w)} over your waist. The slim/regular/relaxed choice is ignored while this is set.${R.c-b.c<1?' Check: this shirt is barely bigger than (or smaller than) your chest measurement, which is unusual. Re-measure with the tape level under the arms and snug, not tight; or the brand chart may differ from the real shirt.':''}`:'Pick a shirt you already own and like the fit of. Its room over your chest and waist becomes your target for every brand.';
+  try{localStorage.setItem('sff',JSON.stringify({u:unit,v:ids.map(i=>$(i).value),t:b.t,p:b.p,a:$('adj').value,rl:$('refl').value,rs:$('refs').value}))}catch(e){}
 }
 function db(){
   const fb=$('dbb').value,ft=$('dbt').value;
@@ -383,11 +412,12 @@ const brands=[...new Set(DB.map(l=>l.b))];
 $("dbb").innerHTML="<option value=\"\">All brands</option>"+brands.map(b=>`<option>${esc(b)}</option>`).join('');
 $('links').innerHTML='<p style="margin:0 0 8px">Brand size guides:</p><p style="margin:0;display:flex;flex-wrap:wrap;gap:8px 18px">'+brands.map(b=>`<a href="${SITES[b]}">${esc(b)}</a>`).join('')+'</p><p style="margin:16px 0 0">Measurements are approximate and for guidance only. Brand names belong to their owners; this tool is not affiliated with any of them.</p>';
 
+fillRef();
 // restore saved inputs
-try{const s=JSON.parse(localStorage.getItem('sff')||'null');if(s){if(s.u==='cm'){$('u-cm').checked=true;unit='cm'}s.v.forEach((v,i)=>$(ids[i]).value=v);if(s.a!=null)$('adj').value=s.a;document.querySelector(`input[name=t][value=${s.t}]`).checked=true;document.querySelector(`input[name=p][value=${s.p}]`).checked=true}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('sff')||'null');if(s){if(s.u==='cm'){$('u-cm').checked=true;unit='cm'}s.v.forEach((v,i)=>$(ids[i]).value=v);if(s.a!=null)$('adj').value=s.a;if(s.rl){fillRef();$('refl').value=s.rl;fillSizes();if(s.rs)$('refs').value=s.rs}document.querySelector(`input[name=t][value=${s.t}]`).checked=true;document.querySelector(`input[name=p][value=${s.p}]`).checked=true}}catch(e){}
 
 $('f').addEventListener('submit',e=>e.preventDefault());
-$('f').addEventListener('input',e=>{if(e.target.name==='u')setUnit(e.target.value);run();db()});
+$('f').addEventListener('input',e=>{if(e.target.name==='u')setUnit(e.target.value);if(e.target.id==='refl')fillSizes();run();db()});
 $('minfit').addEventListener('change',run);$('ver').addEventListener('change',run);
 $('dbb').addEventListener('change',db);$('dbt').addEventListener('change',db);
 addEventListener('claude:export',e=>e.detail.setRows('#list',rows));
