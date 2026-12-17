@@ -72,6 +72,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,.seg input:focus-v
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .shop a.w{color:#9fbcf0!important}}
 .src{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}.src.v{background:color-mix(in srgb,var(--good) 20%,transparent);color:var(--ink)}.src.e{background:color-mix(in srgb,var(--warn) 25%,transparent);color:var(--ink)}
 .chk{display:inline-flex;align-items:center;gap:8px;color:var(--mute);min-height:44px}.chk input{width:20px;height:20px;min-height:0;accent-color:var(--ox)}
+.alt{font-size:14px;color:var(--mute);margin-top:-4px}.alt b{color:var(--ink)}
 .ch summary::before{content:'▸';margin-right:8px}.ch[open] summary::before{content:'▾'}.ch summary::-webkit-details-marker{display:none}
 .ch summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--ox)}
 :root[data-theme=dark] .ch summary{color:#9fbcf0}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ch summary{color:#9fbcf0}}
@@ -147,7 +148,7 @@ button{font:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:1
 <section class="band" id="results">
 <div class="wrap">
 <div class="bar"><div><h2>Ranked matches</h2><p id="sum"></p></div>
-<div class="tools"><label for="minfit" style="color:var(--mute)">Show<select id="minfit"><option value="12">Top 12</option><option value="24">Top 24</option><option value="999">All fits</option></select></label><label for="ver" class="chk"><input type="checkbox" id="ver"> Brand charts only</label></div></div>
+<div class="tools"><label for="minfit" style="color:var(--mute)">Show<select id="minfit"><option value="12">Top 12</option><option value="24">Top 24</option><option value="48">Top 48</option><option value="999">All sizes</option></select></label><label for="ver" class="chk"><input type="checkbox" id="ver"> Brand charts only</label></div></div>
 <div class="list" id="list"></div>
 </div>
 </section>
@@ -166,7 +167,7 @@ button{font:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:1
 <div class="cols" style="margin-top:20px">
 <div><h3>Ease</h3><p>Ease is the shirt minus your body. Target chest ease is 3 in for slim, 5 in for regular and 7.5 in for relaxed (half an inch more for casual). Target waist ease is 3.5, 6 and 9 in. Too tight is penalised about 1.5 times as hard as too loose. The fine-tune setting moves both targets by 1 in (half a collar size) or 2 in (a full collar size).</p></div>
 <div><h3>Length from height</h3><p>Ideal back length is 45.5% of height for tucked dress shirts and 41.5% for untucked casual shirts. A dress shirt only loses points if it is too short to stay tucked; extra length barely matters. Casual shirts are worn untucked, so too long and too short both count. Ideal sleeve (centre back to cuff) is 49% of height. A 5′10″ person gets about 31.9 in, 29.1 in and 34.3 in.</p></div>
-<div><h3>Overall score</h3><p>Dress shirts: chest 38%, waist 32%, sleeve 25%, length 5%. Casual shirts: chest 32%, waist 25%, sleeve 23%, length 20%. With a neck size entered, neck takes 20% and the rest scale down. Dress shirts sold in several sleeve lengths use the closest one. Each fit is shown in its best size.</p></div>
+<div><h3>Overall score</h3><p>Dress shirts: chest 38%, waist 32%, sleeve 25%, length 5%. Casual shirts: chest 32%, waist 25%, sleeve 23%, length 20%. With a neck size entered, neck takes 20% and the rest scale down. Dress shirts sold in several sleeve lengths use the closest one. Every size of every fit is ranked separately.</p></div>
 </div>
 <p class="note">Fits marked <b>Brand chart</b> use the garment measurements the brand publishes (source linked in each chart). Fits marked <b>Estimate</b> are approximations we have not yet checked against a published chart; tick “Brand charts only” to hide them. Brands revise their cuts, so check the current chart on the brand's site before you buy. Shop links open each brand's own site search for that fit; most sites don't accept a size in the address, so pick the suggested size there, or use the size search link, which runs a web search limited to that brand's site.</p>
 </div>
@@ -266,7 +267,7 @@ function evaluate(line,body){
   const [ce,we]=EASE[body.p].map(e=>e+body.a),casual=line.t==='casual';
   const ic=body.c+ce+(casual?.5:0),iw=body.w+we+(casual?.5:0);
   const il=body.h*(casual?.415:.455),is=body.h*.49;
-  let best=null;
+  let best=null;const all=[];
   for(const z of line.sizes){
     const sl=z.sl.reduce((a,b)=>Math.abs(b-is)<Math.abs(a-is)?b:a);
     const d={c:z.c-ic,w:z.w-iw,l:z.l-il,s:sl-is};
@@ -280,8 +281,10 @@ function evaluate(line,body){
     else tot=W.c*sc.c+W.w*sc.w+W.l*sc.l+W.s*sc.s;
     // a chest that cannot close is disqualifying
     if(z.c-body.c<1)tot*=.5;
-    if(!best||tot>best.tot)best={line,z,sl,d,sc,tot,ideal:{c:ic,w:iw,l:il,s:is}};
+    const r={line,z,sl,d,sc,tot,ideal:{c:ic,w:iw,l:il,s:is}};all.push(r);
+    if(!best||tot>best.tot)best=r;
   }
+  for(const r of all)r.all=all;
   return best;
 }
 
@@ -319,7 +322,7 @@ function shop(r){
 }
 function chart(r){
   const l=r.line,dress=l.t==='dress';
-  return `<details class="ch"><summary>${esc(l.b)} ${esc(l.f)} size chart</summary><div class="scroll"><table><thead><tr><th>${dress?'Collar':'Size'}</th><th class="num">Chest</th><th class="num">Waist</th><th class="num">Length</th><th class="num">Sleeve</th></tr></thead><tbody>${l.sizes.map(z=>`<tr${z===r.z?' class="on"':''}><td>${esc(z.s)}${z===r.z?' ✓':''}</td><td class="num">${show(z.c)}</td><td class="num">${show(z.w)}</td><td class="num">${show(z.l)}</td><td class="num">${z.sl.length>1?show(z.sl[0])+'–'+show(z.sl[z.sl.length-1]):show(z.sl[0])}</td></tr>`).join('')}</tbody></table></div><p>Garment measurements in ${unit==='cm'?'centimetres':'inches'}. ✓ marks your suggested size; the ideal for you is chest ${show(r.ideal.c)}, waist ${show(r.ideal.w)}, length ${show(r.ideal.l)}, sleeve ${show(r.ideal.s)}.${dress?' Sleeve shows the lengths offered.':''} ${l.src==='brand'?`Source: <a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.b)} size chart</a>${l.est.length?' (length estimated: not published)':''}.`:'Estimated: no published chart checked yet.'} ${esc(l.note||'')}</p></details>`;
+  return `<details class="ch"><summary>${esc(l.b)} ${esc(l.f)} size chart</summary><div class="scroll"><table><thead><tr><th>${dress?'Collar':'Size'}</th><th class="num">Chest</th><th class="num">Waist</th><th class="num">Length</th><th class="num">Sleeve</th><th class="num">Match</th></tr></thead><tbody>${l.sizes.map(z=>`<tr${z===r.z?' class="on"':''}><td>${esc(z.s)}${z===r.z?' ✓':''}</td><td class="num">${show(z.c)}</td><td class="num">${show(z.w)}</td><td class="num">${show(z.l)}</td><td class="num">${z.sl.length>1?show(z.sl[0])+'–'+show(z.sl[z.sl.length-1]):show(z.sl[0])}</td><td class="num">${Math.round(r.all.find(x=>x.z===z).tot)}%</td></tr>`).join('')}</tbody></table></div><p>Garment measurements in ${unit==='cm'?'centimetres':'inches'}. ✓ marks this size, and Match scores every size for you; the ideal for you is chest ${show(r.ideal.c)}, waist ${show(r.ideal.w)}, length ${show(r.ideal.l)}, sleeve ${show(r.ideal.s)}.${dress?' Sleeve shows the lengths offered.':''} ${l.src==='brand'?`Source: <a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.b)} size chart</a>${l.est.length?' (length estimated: not published)':''}.`:'Estimated: no published chart checked yet.'} ${esc(l.note||'')}</p></details>`;
 }
 function badge(l){return l.src==='brand'?`<span class="src v">Brand chart</span>`:`<span class="src e">Estimate</span>`}
 function card(r,i){
@@ -357,12 +360,12 @@ let rows=[];
 function run(){
   const b=body();
   if(!(b.c>20&&b.w>18&&b.h>48)){ $('sum').textContent='Enter chest, waist and height to see matches.';return }
-  const res=DB.filter(l=>l.t===b.t&&(!$('ver').checked||l.src==='brand')).map(l=>evaluate(l,b)).sort((x,y)=>y.tot-x.tot);
+  const res=DB.filter(l=>l.t===b.t&&(!$('ver').checked||l.src==='brand')).flatMap(l=>evaluate(l,b).all).sort((x,y)=>y.tot-x.tot);
   const top=res[0],n=+$('minfit').value;
   $('list').innerHTML=res.slice(0,n).map(card).join('');
   rows=res.map((r,i)=>{const a=new DOMParser().parseFromString(shop(r),'text/html').querySelectorAll('a');return{Rank:i+1,Brand:r.line.b,Fit:r.line.f,Size:r.z.s,Sleeve:r.line.t==='dress'?show(r.sl)+U():'',Score:Math.round(r.tot)+'%','Brand search':a[0].href,'Web search':a[1].href}});
-  const good=res.filter(r=>r.tot>=85).length;
-  $('sum').textContent=`${res.length} ${b.t} fits compared for a ${b.p} fit. ${good} score 85% or better.`;
+  const good=res.filter(r=>r.tot>=85).length,nf=new Set(res.map(r=>r.line)).size;
+  $('sum').textContent=`${res.length} sizes across ${nf} ${b.t} fits, ranked for a ${b.p} fit. ${good} score 85% or better.`;
   $('fb').textContent=top.line.b+' · '+top.line.f;
   $('fs').innerHTML=sizeText(top);
   $('fshop').innerHTML=shop(top);
