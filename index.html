@@ -347,15 +347,12 @@ function sizeText(r){
 }
 function shop(r){
   const l=r.line,fit=l.f.replace(/\s*\(.*\)/,''),kind=l.t==='dress'?'dress shirt':'shirt';
-  const host=new URL(SITES[l.b]).hostname.replace(/^www\./,'');
-  const sz=l.t==='dress'?`${r.z.s} ${Math.round(r.sl)}`:r.z.s;
   const site=SEARCH[l.b]+encodeURIComponent(`${fit} ${kind}`);
-  const web='https://www.google.com/search?q='+encodeURIComponent(`site:${host} ${fit} fit ${kind} ${sz}`);
-  return `<div class="shop"><a href="${esc(site)}" target="_blank" rel="noopener" title="${esc(fit+' '+kind+'s at '+l.b)}">Shop at ${esc(l.b)} ↗</a><a class="w" href="${esc(web)}" target="_blank" rel="noopener">Search size ${esc(sz.replace(' ','/'))}</a></div>`;
+  return `<div class="shop"><a href="${esc(site)}" target="_blank" rel="noopener" title="${esc(fit+' '+kind+'s at '+l.b)}">Shop at ${esc(l.b)} ↗</a></div>`;
 }
 function chart(r){
   const l=r.line,dress=l.t==='dress';
-  return `<details class="ch"><summary>${esc(l.b)} ${esc(l.f)} size chart</summary><div class="scroll"><table><thead><tr><th>${dress?'Collar':'Size'}</th><th class="num">Chest</th><th class="num">Waist</th><th class="num">Length</th><th class="num">Sleeve</th><th class="num">Match</th></tr></thead><tbody>${l.sizes.map(z=>`<tr${z===r.z?' class="on"':''}><td>${esc(z.s)}${z===r.z?' ✓':''}</td><td class="num">${show(z.c)}</td><td class="num">${show(z.w)}</td><td class="num">${show(z.l)}</td><td class="num">${z.sl.length>1?show(z.sl[0])+'–'+show(z.sl[z.sl.length-1]):show(z.sl[0])}</td><td class="num">${Math.round(r.all.find(x=>x.z===z).tot)}%</td></tr>`).join('')}</tbody></table></div><p>Garment measurements in ${unit==='cm'?'centimetres':'inches'}. ✓ marks this size, and Match scores every size for you; the ideal for you is chest ${show(r.ideal.c)}, waist ${show(r.ideal.w)}, ${dress?'shortest length that stays tucked':'length'} ${show(r.ideal.l)}, sleeve ${show(r.ideal.s)}.${dress?' Sleeve shows the lengths offered.':''} ${l.src==='brand'?`Source: <a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.b)} size chart</a>${l.est.length?' (length estimated: not published)':''}.`:'Estimated: no published chart checked yet.'} ${esc(l.note||'')}</p></details>`;
+  return `<details class="ch"><summary>${esc(l.b)} ${esc(l.f)} size chart</summary><div class="scroll"><table><thead><tr><th>${dress?'Collar':'Size'}</th><th class="num">Chest</th><th class="num">Waist</th><th class="num">Length</th><th class="num">Sleeve</th><th class="num">Match</th></tr></thead><tbody>${l.sizes.map(z=>`<tr${z===r.z?' class="on"':''}><td>${esc(z.s)}${z===r.z?' ✓':''}</td><td class="num">${show(z.c)}</td><td class="num">${show(z.w)}</td><td class="num">${show(z.l)}</td><td class="num">${z.sl.length>1?show(z.sl[0])+'–'+show(z.sl[z.sl.length-1]):show(z.sl[0])}</td><td class="num">${Math.round(r.all.find(x=>x.z===z).tot)}%</td></tr>`).join('')}</tbody></table></div><p>Garment measurements in ${unit==='cm'?'centimetres':'inches'}. ✓ marks this size, and Match scores every size for you; the ideal for you is chest ${show(r.ideal.c)}, waist ${show(r.ideal.w)}, ${dress?'shortest length that stays tucked':'length'} ${show(r.ideal.l)}, sleeve ${show(r.ideal.s)}.${dress?' Sleeve shows the lengths offered.':''} ${l.src==='brand'?`Source: <a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.b)} size chart</a>${l.est.length?` (${l.est.join(' and ')} estimated: not published)`:''}.`:'Estimated: no published chart checked yet.'} ${esc(l.note||'')}</p></details>`;
 }
 function badge(l){return l.src==='brand'?`<span class="src v">Brand chart</span>`:`<span class="src e">Estimate</span>`}
 function card(r,i){
@@ -396,7 +393,7 @@ function run(){
   const res=DB.filter(l=>l.t===b.t&&(!$('ver').checked||l.src==='brand')).flatMap(l=>evaluate(l,b).all).sort((x,y)=>y.tot-x.tot);
   const top=res[0],n=+$('minfit').value;
   $('list').innerHTML=res.slice(0,n).map(card).join('');
-  rows=res.map((r,i)=>{const a=new DOMParser().parseFromString(shop(r),'text/html').querySelectorAll('a');return{Rank:i+1,Brand:r.line.b,Fit:r.line.f,Size:r.z.s,Sleeve:r.line.t==='dress'?show(r.sl)+U():'',Score:Math.round(r.tot)+'%','Brand search':a[0].href,'Web search':a[1].href}});
+  rows=res.map((r,i)=>{const a=new DOMParser().parseFromString(shop(r),'text/html').querySelectorAll('a');return{Rank:i+1,Brand:r.line.b,Fit:r.line.f,Size:r.z.s,Sleeve:r.line.t==='dress'?show(r.sl)+U():'',Score:Math.round(r.tot)+'%','Brand search':a[0].href}});
   const good=res.filter(r=>r.tot>=85).length,nf=new Set(res.map(r=>r.line)).size;
   $('sum').textContent=`${res.length} sizes across ${nf} ${b.t} fits, ranked for a ${b.p} fit. ${good} score 85% or better.`;
   $('fb').textContent=top.line.b+' · '+top.line.f;
